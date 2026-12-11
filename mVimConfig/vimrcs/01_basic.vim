@@ -484,3 +484,15 @@ set softtabstop=4
 "   :set noexpandtab
 "   :%retab!
 " 加!是用于处理非空白字符之后的TAB，即所有的TAB，若不加!，则只处理行首的TAB。
+
+" ── 焦点事件上报 ──────────────────────────────────────
+" Vim 在 xterm 类 TERM（如 xterm-256color）下会自动把 t_fe/t_fd 设为
+" DECSET 1004 的开启/关闭序列，启动时发送 1004h，退出时发送 1004l。
+" 终端随后会在焦点变化时发送 ^[[I / ^[[O；当 Vim 的 tty 处于 cooked
+" 模式（:! / :make / 启动 / 退出 / Ctrl-Z）时，内核会把这些序列回显成
+" 字面量 ^[[I / ^[[O，残留在屏幕上且增量重绘不会覆盖。
+" 这里把两者都设为 1004l：启动时主动关闭 1004（也清理其它程序残留），
+" 退出时再关闭一次。若仍需 FocusGained/FocusLost，请删除本段。
+" 注意：:set 不会解释 \e，必须用 let 或 execute 传入真正的 ESC。
+let &t_fe = "\e[?1004l"
+let &t_fd = "\e[?1004l"
